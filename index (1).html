@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHILOSOPHIA</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#faf6ee">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf6ee;color:#111;font:17px/1.5 Georgia,serif}
+header{padding:18px 16px 8px;max-width:640px;margin:0 auto}
+h1{margin:0 0 12px;font-size:22px}
+input{width:100%;padding:12px;font:inherit;border:2px solid #111;border-radius:10px;background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.chip{flex:none;padding:8px 14px;border:2px solid #111;border-radius:20px;background:#fff;font:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:#111;color:#fff}
+main{max-width:640px;margin:0 auto;padding:8px 16px 40px}
+.n{font-size:14px;color:#555;margin:4px 0 10px}
+.card{background:#fff;border:1px solid #111;border-radius:12px;padding:14px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.th{background:#efe6d2;padding:2px 10px;border-radius:12px}
+.heart{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:#111}
+.q{font-size:19px;font-weight:bold;margin:10px 0 4px}
+.a{font-size:15px;margin-bottom:8px}
+.e{font-size:16px;margin:0}
+.vide{text-align:center;color:#555;padding:30px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>PHILOSOPHIA</h1>
+<input id="s" type="search" placeholder="Rechercher un auteur ou un mot">
+<div class="chips" id="chips"></div>
+</header>
+<main>
+<div class="n" id="n"></div>
+<div id="list"></div>
+</main>
+<script>
+const T={L:"Liberté",C:"Conscience",B:"Bonheur",V:"Vérité",A:"Autrui",D:"Devoir"};
+const Q=[
+["L","Sartre","L'homme est condamné à être libre.","Tu n'as pas choisi d'exister, mais tu dois choisir ce que tu fais. Même ne rien choisir est un choix. Tu es donc toujours responsable."],
+["L","Rousseau","L'homme est né libre, et partout il est dans les fers.","Par nature, l'homme est libre. Pourtant la société lui impose des chaînes. Il faut se demander quelles contraintes sont légitimes."],
+["L","Rousseau","L'obéissance à la loi qu'on s'est prescrite est liberté.","Être libre, ce n'est pas faire n'importe quoi. C'est obéir à des règles qu'on a décidées soi-même, avec les autres."],
+["L","Montesquieu","La liberté est le droit de faire tout ce que les lois permettent.","La liberté n'est pas l'absence de règles. Les lois protègent la liberté de chacun en fixant des limites communes."],
+["L","Sartre","L'existence précède l'essence.","Un couteau est fabriqué pour couper. L'homme, lui, n'a pas de nature fixée d'avance. Il se définit par ses choix et ses actes."],
+["L","Kant","Sapere aude ! Aie le courage de te servir de ton propre entendement.","Penser par soi-même demande du courage. Laisser les autres penser à sa place est plus facile, mais on reste dépendant."],
+["L","Descartes","La liberté de notre volonté se connaît sans preuve, par la seule expérience que nous en avons.","Pas besoin de démonstration : je sens que je peux dire oui ou non. Cette expérience intime prouve ma liberté."],
+["L","Alain","Penser, c'est dire non.","Penser, c'est ne pas tout accepter. Il faut douter, résister aux idées toutes faites et refuser d'obéir aveuglément."],
+["L","Rousseau","Renoncer à sa liberté, c'est renoncer à sa qualité d'homme.","Sans liberté, l'homme perd ce qui fait sa dignité. Se rendre esclave, c'est cesser d'être responsable de ses actes."],
+["L","La Boétie","Soyez résolus de ne plus servir, et vous voilà libres.","Les tyrans ne tiennent que parce que le peuple obéit. Il suffit de refuser de les servir pour retrouver sa liberté."],
+
+["C","Descartes","Je pense, donc je suis.","Je peux douter de tout, mais pas du fait que je pense. La conscience est donc la première certitude."],
+["C","Pascal","L'homme n'est qu'un roseau, le plus faible de la nature, mais c'est un roseau pensant.","Physiquement, l'homme est fragile. Mais il sait qu'il est fragile : cette conscience fait sa grandeur."],
+["C","Pascal","Toute notre dignité consiste donc en la pensée.","Ce qui rend l'homme grand n'est pas sa force, mais sa capacité à penser et à savoir qu'il pense."],
+["C","Pascal","Le silence éternel de ces espaces infinis m'effraie.","Face à l'immensité de l'univers, l'homme prend conscience de sa petitesse et de sa solitude. Cela fait naître l'angoisse."],
+["C","Freud","Le moi n'est pas maître dans sa propre maison.","Nous ne contrôlons pas tout ce qui se passe en nous. L'inconscient influence nos pensées et nos actes sans que nous le sachions."],
+["C","Inscription du temple de Delphes","Connais-toi toi-même.","Avant de juger le monde, il faut se connaître. Socrate a fait de cette formule le point de départ de la philosophie."],
+["C","Montaigne","Je suis moi-même la matière de mon livre.","Montaigne écrit sur lui-même pour se connaître. Étudier sa propre conscience aide à comprendre l'être humain en général."],
+["C","Rimbaud","Je est un autre.","Je ne me connais pas parfaitement. Quelque chose en moi pense et agit sans que je le maîtrise : le « je » n'est pas simple."],
+["C","Sartre","L'homme n'est rien d'autre que ce qu'il se fait.","Je ne suis pas défini d'avance. Je deviens ce que je fais : mes actes me construisent."],
+["C","Marx","Ce n'est pas la conscience des hommes qui détermine leur être, c'est inversement leur être social qui détermine leur conscience.","Nos idées dépendent de notre milieu et de nos conditions de vie. On ne pense pas dans le vide."],
+
+["B","Épictète","Ce ne sont pas les choses qui troublent les hommes, mais les jugements qu'ils portent sur les choses.","Ce qui nous rend malheureux, c'est souvent la façon dont nous voyons un événement. Changer son jugement aide à être serein."],
+["B","Épicure","La mort n'est rien pour nous.","Tant que nous sommes là, la mort n'y est pas. Quand elle arrive, nous n'y sommes plus. Inutile de la craindre pour être heureux."],
+["B","Pascal","Tous les hommes recherchent d'être heureux. Cela est sans exception.","Tout le monde veut être heureux, même si chacun choisit des moyens très différents pour y arriver."],
+["B","Kant","Le bonheur n'est pas un idéal de la raison, mais de l'imagination.","Chacun rêve son bonheur, mais personne ne peut dire avec certitude ce qui le rendra vraiment heureux. Le bonheur reste flou."],
+["B","Spinoza","La béatitude n'est pas la récompense de la vertu, mais la vertu elle-même.","Le bonheur n'est pas un prix reçu après avoir bien agi. Bien vivre, c'est déjà être heureux."],
+["B","Alain","Le pessimisme est d'humeur ; l'optimisme est de volonté.","Se plaindre vient de notre humeur du moment. Être optimiste demande un effort volontaire : on décide de voir le bon côté."],
+["B","Camus","Il faut imaginer Sisyphe heureux.","Sisyphe pousse toujours son rocher sans fin. Pourtant, en acceptant son destin et en luttant, il peut trouver un sens et être heureux."],
+["B","Voltaire","Il faut cultiver notre jardin.","Plutôt que de s'agiter pour des grandes questions, mieux vaut s'occuper de ce qu'on peut faire concrètement. C'est ainsi qu'on trouve la paix."],
+["B","Pascal","Tout le malheur des hommes vient d'une seule chose, qui est de ne savoir pas demeurer en repos dans une chambre.","Seuls avec nous-mêmes, nous nous ennuyons et nous pensons à nos problèmes. Alors nous cherchons à nous distraire sans cesse."],
+["B","Montaigne","La plus grande chose du monde, c'est de savoir être à soi.","Être heureux, c'est savoir vivre en accord avec soi-même, sans dépendre du regard ou de l'approbation des autres."],
+
+["V","Descartes","Le bon sens est la chose du monde la mieux partagée.","Tout le monde a la capacité de raisonner. Ce qui compte, c'est de bien s'en servir, avec une bonne méthode."],
+["V","Montaigne","Savoir par cœur n'est pas savoir.","Répéter ce qu'on a appris ne suffit pas. Il faut comprendre et pouvoir juger par soi-même."],
+["V","Pascal","Le cœur a ses raisons que la raison ne connaît point.","Nous savons certaines choses par intuition ou sentiment, sans pouvoir les démontrer par un raisonnement."],
+["V","Aristote","Tous les hommes désirent naturellement savoir.","La curiosité est naturelle chez l'homme. Chercher la vérité est un besoin qui fait partie de sa nature."],
+["V","Kant","Les pensées sans contenu sont vides, les intuitions sans concepts sont aveugles.","Pour connaître, il faut à la fois l'expérience (ce qu'on perçoit) et la pensée (ce qu'on comprend). L'une sans l'autre ne suffit pas."],
+["V","Descartes","Ne recevoir jamais aucune chose pour vraie que je ne la connusse évidemment être telle.","Ne rien accepter comme vrai tant que ce n'est pas évident. C'est la première règle de la méthode de Descartes."],
+["V","Bachelard","Rien n'est donné. Tout est construit.","En science, la vérité ne se trouve pas toute faite. Elle se construit avec des questions, des expériences et des efforts."],
+["V","Nietzsche","Il n'y a pas de faits, rien que des interprétations.","Nous ne voyons jamais le réel « tel quel ». Chacun le comprend depuis son point de vue, ce qui rend la vérité difficile à atteindre."],
+["V","Pascal","Vérité en deçà des Pyrénées, erreur au-delà.","Ce qui est considéré comme juste change selon les pays et les époques. Cela montre la fragilité de nos certitudes."],
+["V","Spinoza","Ne pas rire des actions humaines, ne pas les déplorer, ne pas les détester, mais les comprendre.","Pour connaître la vérité, il faut mettre de côté ses émotions et chercher à comprendre les causes."],
+
+["A","Sartre","L'enfer, c'est les autres.","Le regard d'autrui me juge et me fige. Il ne s'agit pas de fuir les autres : ils influencent fortement l'image que j'ai de moi."],
+["A","Aristote","L'homme est par nature un animal politique.","L'homme ne peut pas vivre seul. Il est fait pour vivre en société et s'organiser avec les autres."],
+["A","Montaigne","Parce que c'était lui, parce que c'était moi.","Montaigne parle de son amitié avec La Boétie. Elle ne s'explique par aucune raison : c'est un lien unique et profond."],
+["A","Hobbes","L'homme est un loup pour l'homme.","Sans règles ni pouvoir commun, les hommes se craignent et se font la guerre. C'est pourquoi un État est nécessaire."],
+["A","Térence","Je suis homme, et rien de ce qui est humain ne m'est étranger.","Ce que vivent les autres humains me concerne, car nous partageons la même condition. C'est la base de l'humanisme."],
+["A","Montaigne","Chaque homme porte la forme entière de l'humaine condition.","En me regardant moi-même, je vois ce que vivent tous les hommes. Les autres me ressemblent plus que je ne le crois."],
+["A","Sartre","Autrui est indispensable à mon existence, aussi bien d'ailleurs qu'à la connaissance que j'ai de moi.","Pour savoir qui je suis, j'ai besoin des autres. Leur regard me révèle des choses sur moi que je ne vois pas seul."],
+["A","Aristote","Sans amis, nul ne choisirait de vivre, eût-il tous les autres biens.","Même avec la richesse et le pouvoir, la vie ne vaut pas la peine sans amis. L'amitié est essentielle au bonheur."],
+["A","Beauvoir","On ne naît pas femme : on le devient.","Ce que la société attend d'une femme n'est pas naturel. C'est l'éducation et le regard des autres qui le construisent."],
+["A","Camus","Je me révolte, donc nous sommes.","Quand je refuse l'injustice, je défends aussi les autres. La révolte crée une solidarité entre les humains."],
+
+["D","Kant","De tout ce qu'il est possible de concevoir dans le monde, et même en général hors du monde, il n'est rien qui puisse sans restriction être tenu pour bon, si ce n'est seulement une bonne volonté.","Seule l'intention de bien faire est bonne en soi. Le talent ou la richesse peuvent servir le mal, pas la bonne volonté."],
+["D","Kant","Agis uniquement d'après la maxime grâce à laquelle tu peux vouloir en même temps qu'elle devienne une loi universelle.","Avant d'agir, demande-toi : et si tout le monde faisait pareil ? Si c'est impossible, ton action n'est pas morale."],
+["D","Kant","Agis de telle sorte que tu traites l'humanité, aussi bien dans ta personne que dans la personne de tout autre, toujours en même temps comme une fin, et jamais simplement comme un moyen.","Ne traite jamais quelqu'un comme un simple outil. Chaque personne a une valeur en elle-même et mérite le respect."],
+["D","Kant","Le ciel étoilé au-dessus de moi et la loi morale en moi.","Kant admire deux choses : l'immensité de l'univers et la conscience du devoir en chacun. La morale est en nous."],
+["D","Pascal","Travaillons donc à bien penser : voilà le principe de la morale.","Bien agir commence par bien réfléchir. La morale demande de penser avant d'agir."],
+["D","Descartes","Il suffit de bien juger pour bien faire.","Si l'on voit clairement ce qui est bien, on agira bien. Le devoir passe d'abord par un jugement juste."],
+["D","Rousseau","Le plus fort n'est jamais assez fort pour être toujours le maître, s'il ne transforme sa force en droit et l'obéissance en devoir.","La force seule ne peut pas durer. Pour qu'on obéisse vraiment, le pouvoir doit être juste : obéir devient alors un devoir."],
+["D","Descartes","Tâcher toujours plutôt à me vaincre que la fortune, et à changer mes désirs que l'ordre du monde.","Plutôt que de vouloir changer le monde, mieux vaut changer ses propres désirs. C'est une règle de conduite de Descartes."],
+["D","Épictète","Parmi les choses, les unes dépendent de nous, les autres n'en dépendent pas.","Notre devoir est de bien agir sur ce qui dépend de nous (nos choix, nos jugements) et d'accepter le reste."],
+["D","Rousseau","Conscience ! conscience ! Instinct divin, immortelle et céleste voix ; guide assuré d'un être ignorant et borné, mais intelligent et libre.","Rousseau voit la conscience comme une voix intérieure qui nous dit ce qui est bien ou mal, avant tout raisonnement."]
+];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let saved=[];try{saved=JSON.parse(localStorage.getItem("favs")||"[]")}catch(e){}
+const favs=new Set(saved);let theme="";
+const save=()=>{try{localStorage.setItem("favs",JSON.stringify([...favs]))}catch(e){}};let q="";
+const chips=document.getElementById("chips"),list=document.getElementById("list"),nb=document.getElementById("n");
+function mkChips(){chips.innerHTML="";[["","Tous"],...Object.entries(T).map(([k,v])=>[k,v]),["F","♥ Favoris"]].forEach(([k,v])=>{const b=document.createElement("button");b.className="chip"+(theme===k?" on":"");b.textContent=v;b.onclick=()=>{theme=k;mkChips();render()};chips.appendChild(b)})}
+function render(){
+ const r=Q.map((x,i)=>({x,i})).filter(({x,i})=>(!theme||(theme==="F"?favs.has(i):x[0]===theme))&&norm(x[1]+" "+x[2]+" "+T[x[0]]).includes(norm(q)));
+ nb.textContent=r.length+" citation"+(r.length>1?"s":"");
+ list.innerHTML="";
+ if(!r.length){list.innerHTML='<div class="vide">'+(theme==="F"&&!q?"Aucun favori pour l'instant. Appuie sur ♡ pour en ajouter.":"Aucune citation trouvée.")+'</div>';return}
+ r.forEach(({x,i})=>{
+  const c=document.createElement("div");c.className="card";
+  const f=favs.has(i);
+  c.innerHTML='<div class="top"><span class="th"></span><button class="heart" aria-label="Favori"></button></div><div class="q"></div><div class="a"></div><p class="e"></p>';
+  c.querySelector(".th").textContent=T[x[0]];
+  const h=c.querySelector(".heart");h.textContent=f?"♥":"♡";
+  h.onclick=()=>{favs.has(i)?favs.delete(i):favs.add(i);save();if(theme==="F")render();else h.textContent=favs.has(i)?"♥":"♡"};
+  c.querySelector(".q").textContent="« "+x[2]+" »";
+  c.querySelector(".a").textContent="— "+x[1];
+  c.querySelector(".e").textContent=x[3];
+  list.appendChild(c);
+ });
+}
+document.getElementById("s").oninput=e=>{q=e.target.value;render()};
+mkChips();render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
